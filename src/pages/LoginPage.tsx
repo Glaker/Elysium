@@ -89,6 +89,9 @@ export function LoginPage() {
       email,
       password,
       options: {
+        // Si algún día se vuelve a pedir confirmación, el link del mail tiene
+        // que volver a esta misma app y no al default del proyecto.
+        emailRedirectTo: window.location.origin,
         data: {
           nombre: nombre.trim(),
           apellido: apellido.trim(),
@@ -96,12 +99,26 @@ export function LoginPage() {
         },
       },
     });
-    if (error) setError(error.message);
-    else if (!data.session) {
-      // El proyecto pide confirmar el email: la cuenta ya existe y su perfil
-      // también, pero todavía no hay sesión.
-      setAviso('Listo. Confirmá tu email y después entrá con tu cuenta.');
-      setModo('entrar');
+    if (error) {
+      setError(error.message);
+      setEnviando(false);
+      return;
+    }
+
+    // El alta no pide confirmar el email: el signUp ya devuelve sesión y el
+    // redirect de arriba se encarga solo. Si igual no vino (el proyecto quedó
+    // con confirmación prendida), entramos con las mismas credenciales recién
+    // creadas antes que mandar a la persona a repetir el formulario.
+    if (!data.session) {
+      const { error: errorEntrada } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (errorEntrada) {
+        setAviso('Tu cuenta ya está creada. Entrá con tu email y contraseña.');
+        setModo('entrar');
+        setPassword2('');
+      }
     }
     setEnviando(false);
   }
