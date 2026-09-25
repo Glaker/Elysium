@@ -304,11 +304,20 @@ export type DatosProveedor = {
   activo: boolean;
 };
 
+/** Devuelve el id, para que quien lo crea desde un gasto lo deje elegido. */
 export async function guardarProveedor(datos: DatosProveedor, id?: string) {
-  const { error } = id
-    ? await supabase.from('proveedores').update(datos).eq('id', id)
-    : await supabase.from('proveedores').insert(datos);
+  if (id) {
+    const { error } = await supabase.from('proveedores').update(datos).eq('id', id);
+    if (error) throw new Error(error.message);
+    return id;
+  }
+  const { data, error } = await supabase
+    .from('proveedores')
+    .insert(datos)
+    .select('id')
+    .single();
   if (error) throw new Error(error.message);
+  return data.id;
 }
 
 /** Cuántos insumos usan cada proveedor. Para no borrar a ciegas. */

@@ -12,7 +12,7 @@ import {
   TextInput,
   Textarea,
 } from '@mantine/core';
-import { IconEdit, IconShieldCog } from '@tabler/icons-react';
+import { IconEdit, IconPlus, IconShieldCog } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import type { Rol } from '@/app/authContext';
@@ -24,6 +24,7 @@ import {
   actualizarPersona,
   cambiarPermisos,
   cambiarRol,
+  crearPersona,
   listarPersonas,
   type Persona,
 } from '@/features/deudores/api';
@@ -39,10 +40,11 @@ const ETIQUETA_NIVEL: Record<Nivel, string> = {
 /**
  * El padrón: clientes, revendedoras, productoras.
  *
- * **Acá no se da de alta a nadie.** Una persona entra al padrón registrándose:
- * el alta es abierta y la ficha la crea la base junto con la cuenta. Lo que se
- * hace en esta pantalla es lo que la base no puede saber sola —quién revende,
- * quién fabrica, quién es admin— y corregir los datos que cargó la persona.
+ * Lo normal es entrar registrándose: el alta es abierta y la ficha la crea la
+ * base junto con la cuenta. Lo que se carga acá a mano es quien compra y no
+ * tiene cuenta; si después se registra con el mismo teléfono, la base la
+ * vincula a esta ficha. Lo demás es lo que la base no puede saber sola —quién
+ * revende, quién fabrica, quién es admin— y corregir los datos cargados.
  *
  * Las dos cosas están separadas a propósito: el escudo abre los permisos
  * —productora, admin— y el lápiz la ficha, donde vive `es_revendedor`, que no
@@ -55,7 +57,8 @@ const ETIQUETA_NIVEL: Record<Nivel, string> = {
 export function PersonasPage() {
   const { perfil } = useAuth();
   const personas = useAsync(listarPersonas, []);
-  const [editando, setEditando] = useState<Persona | null>(null);
+  // `undefined` = modal cerrado, `null` = alta, una persona = edición.
+  const [editando, setEditando] = useState<Persona | null | undefined>(undefined);
   const [permisosDe, setPermisosDe] = useState<Persona | null>(null);
 
   const columnas: Columna<Persona>[] = [
@@ -124,7 +127,12 @@ export function PersonasPage() {
   return (
     <Pagina
       titulo="Personas"
-      descripcion="Entran solas al registrarse. Con el escudo se les da lo que pueden hacer: productora, admin o las dos."
+      descripcion="Entran solas al registrarse. A quien compra sin cuenta se lo carga a mano. Con el escudo se les da lo que pueden hacer."
+      acciones={
+        <Button leftSection={<IconPlus size={15} />} onClick={() => setEditando(null)}>
+          Nueva persona
+        </Button>
+      }
     >
       {personas.error && (
         <Alert color="error" variant="light" title="No se pudieron cargar">
@@ -184,12 +192,12 @@ export function PersonasPage() {
         />
       )}
 
-      {editando && (
+      {editando !== undefined && (
         <ModalPersona
           persona={editando}
-          onClose={() => setEditando(null)}
+          onClose={() => setEditando(undefined)}
           onGuardado={() => {
-            setEditando(null);
+            setEditando(undefined);
             personas.recargar();
           }}
         />
@@ -208,8 +216,9 @@ type Valores = {
 };
 
 /**
- * Editar una persona que ya existe. No hay alta: al padrón se entra
- * registrándose, y la ficha nace con la cuenta.
+ * Alta y edición de una persona. El alta es para quien compra sin cuenta: el
+ * teléfono no es obligatorio, pero sin él no hay forma de vincularla sola si
+ * algún día se registra, y se avisa.
  *
  * Datos y condición comercial. Lo que la persona puede *hacer* —productora,
  * admin— se cambia en `ModalPermisos`, aparte: que habilitar el pedido de
@@ -220,26 +229,27 @@ type Valores = {
  * precio ve —`precio_para_persona()` le muestra el costo— y de qué tipo nace la
  * venta. Es una tarifa, no un permiso.
  */
-function ModalPersona({
+export function ModalPersona({
   persona,
   onClose,
   onGuardado,
 }: {
-  persona: Persona;
+  persona: Persona | null;
   onClose: () => void;
-  onGuardado: () => void;
+  /** Recibe el id: quien la crea desde otra pantalla la quiere dejar elegida. */
+  onGuardado: (id: string) => void;
 }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const f = useFormulario<Valores>(
     {
-      nombre: persona.nombre,
-      apellido: persona.apellido ?? '',
-      telefono: persona.telefono ?? '',
-      notas: persona.notas ?? '',
-      esRevendedor: persona.esRevendedor,
-      activo: persona.activo,
+      nombre: persona?.nombre ?? '',
+      apellido: persona?.apellido ?? '',
+      telefono: persona?.telefono ?? '',
+      notas: persona?.notas ?? '',
+      esRevendedor: persona?.esRevendedor ?? false,
+      activo: persona?.activo ?? true,
     },
     (v) => ({ nombre: v.nombre.trim() ? undefined : 'La persona necesita un nombre.' }),
   );
@@ -248,16 +258,20 @@ function ModalPersona({
     if (!f.intentar()) return;
     setGuardando(true);
     setError(null);
+    const datos = {
+      nombre: f.valores.nombre.trim(),
+      apellido: f.valores.apellido.trim() || null,
+      telefono: f.valores.telefono.trim() || null,
+      notas: f.valores.notas.trim() || null,
+      es_revendedor: f.valores.esRevendedor,
+    };
     try {
-      await actualizarPersona(persona.id, {
-        nombre: f.valores.nombre.trim(),
-        apellido: f.valores.apellido.trim() || null,
-        telefono: f.valores.telefono.trim() || null,
-        notas: f.valores.notas.trim() || null,
-        es_revendedor: f.valores.esRevendedor,
-        activo: f.valores.activo,
-      });
-      onGuardado();
+      if (persona) {
+        await actualizarPersona(persona.id, { ...datos, activo: f.valores.activo });
+        onGuardado(persona.id);
+      } else {
+        onGuardado(await crearPersona(datos));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -266,7 +280,11 @@ function ModalPersona({
   }
 
   return (
-    <Modal opened onClose={onClose} title={`Editar ${persona.nombreCompleto}`}>
+    <Modal
+      opened
+      onClose={onClose}
+      title={persona ? `Editar ${persona.nombreCompleto}` : 'Nueva persona'}
+    >
       <Stack gap="sm">
         <Group gap="sm" grow align="flex-start">
           <TextInput label="Nombre" withAsterisk {...f.texto('nombre')} />
@@ -275,9 +293,20 @@ function ModalPersona({
         <TextInput
           label="Teléfono"
           placeholder="11 5555 5555"
-          description="El que cargó al registrarse. Corregilo si está mal escrito."
+          description={
+            persona?.perfilId
+              ? 'El que cargó al registrarse. Corregilo si está mal escrito.'
+              : 'Si se registra en la app con este teléfono, la cuenta se vincula a esta ficha y conserva su deuda.'
+          }
           {...f.texto('telefono')}
         />
+
+        {!persona && !f.valores.telefono.trim() && (
+          <Text size="xs" c="advertencia.4">
+            Sin teléfono, si algún día se registra le va a quedar una ficha nueva aparte
+            de esta.
+          </Text>
+        )}
 
         <Switch
           label="Revendedora"
@@ -288,12 +317,14 @@ function ModalPersona({
 
         <Textarea label="Notas" autosize minRows={2} {...f.texto('notas')} />
 
-        <Switch
-          label="Activa"
-          description="Una persona inactiva conserva su historial y su deuda, pero no se ofrece al cargar."
-          checked={f.valores.activo}
-          onChange={(e) => f.set('activo', e.currentTarget.checked)}
-        />
+        {persona && (
+          <Switch
+            label="Activa"
+            description="Una persona inactiva conserva su historial y su deuda, pero no se ofrece al cargar."
+            checked={f.valores.activo}
+            onChange={(e) => f.set('activo', e.currentTarget.checked)}
+          />
+        )}
 
         <Text size="xs" c="dimmed">
           Los permisos no están acá: productora y admin se cambian con el escudo de la
@@ -311,7 +342,7 @@ function ModalPersona({
             Cancelar
           </Button>
           <Button loading={guardando} onClick={() => void guardar()}>
-            Guardar cambios
+            {persona ? 'Guardar cambios' : 'Crear persona'}
           </Button>
         </Group>
       </Stack>

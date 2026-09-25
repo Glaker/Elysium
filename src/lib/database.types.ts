@@ -1931,6 +1931,16 @@ export type Database = {
         Args: { p_persona_id: string; p_rol: Database['public']['Enums']['rol_usuario'] };
         Returns: undefined;
       };
+      crear_persona: {
+        Args: {
+          p_apellido: string;
+          p_es_revendedor?: boolean;
+          p_nombre: string;
+          p_notas?: string;
+          p_telefono: string;
+        };
+        Returns: string;
+      };
       es_admin: { Args: never; Returns: boolean };
       factor_unidad: {
         Args: { p_unidad: Database['public']['Enums']['unidad_insumo'] };

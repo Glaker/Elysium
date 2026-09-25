@@ -1,4 +1,15 @@
-import { Alert, Box, Group, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Button,
+  Group,
+  Modal,
+  NumberInput,
+  Skeleton,
+  Stack,
+  Text,
+  UnstyledButton,
+} from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useState } from 'react';
 
@@ -25,10 +36,17 @@ type Item = {
  * de precios alineados se compara de un vistazo, mientras que cinco tarjetas
  * grises se leen de a una. El precio es el elemento tipográfico más fuerte de
  * la fila, y "Pedir" va como botón fantasma para que cinco seguidos no griten.
+ *
+ * "Pedir" abre un paso más para decir cuántas: una revendedora casi nunca pide
+ * una sola, y un pedido que siempre dice 1 obliga a aclararlo por WhatsApp, que
+ * es justo lo que el pedido vino a reemplazar.
  */
 export function ProductosPage() {
   const { persona } = useAuth();
   const [pidiendo, setPidiendo] = useState<string | null>(null);
+  // El producto cuyo pedido se está armando, y cuántas.
+  const [armando, setArmando] = useState<Item | null>(null);
+  const [cantidad, setCantidad] = useState<number | string>(1);
   const [pedido, setPedido] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +58,13 @@ export function ProductosPage() {
     return (data ?? []) as Item[];
   }, []);
 
-  async function pedir(item: Item) {
+  function abrirPedido(item: Item) {
+    setCantidad(1);
+    setError(null);
+    setArmando(item);
+  }
+
+  async function pedir(item: Item, unidades: number) {
     if (!persona) return;
     setPidiendo(item.tamano_id);
     setError(null);
@@ -53,9 +77,10 @@ export function ProductosPage() {
       if (e1) throw e1;
       const { error: e2 } = await supabase
         .from('solicitud_lineas')
-        .insert({ solicitud_id: s.id, tamano_id: item.tamano_id, cantidad: 1 });
+        .insert({ solicitud_id: s.id, tamano_id: item.tamano_id, cantidad: unidades });
       if (e2) throw e2;
       setPedido(item.tamano_id);
+      setArmando(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -97,7 +122,7 @@ export function ProductosPage() {
           : 'Precios de venta al público.'}
       </Text>
 
-      {error && (
+      {error && !armando && (
         <Alert color="error" variant="light" title="No se pudo enviar el pedido" mb="sm">
           {error}
         </Alert>
@@ -153,7 +178,7 @@ export function ProductosPage() {
 
             <UnstyledButton
               disabled={!hayPrecio || yaPedido || pidiendo === item.tamano_id}
-              onClick={() => void pedir(item)}
+              onClick={() => abrirPedido(item)}
               px={13}
               py={7}
               style={{
@@ -197,6 +222,90 @@ export function ProductosPage() {
         Pedir no confirma la venta ni aparta stock: le llega el aviso a Johanna y ella la
         carga.
       </Text>
+
+      {armando && (
+        <ModalPedido
+          item={armando}
+          cantidad={cantidad}
+          onCantidad={setCantidad}
+          enviando={pidiendo === armando.tamano_id}
+          error={error}
+          onClose={() => setArmando(null)}
+          onEnviar={() => void pedir(armando, Number(cantidad))}
+        />
+      )}
     </Stack>
+  );
+}
+
+/**
+ * Cuántas se piden. El total es orientativo, como todo el catálogo: el importe
+ * que vale es el que Johanna congela al cargar la venta.
+ */
+function ModalPedido({
+  item,
+  cantidad,
+  onCantidad,
+  enviando,
+  error,
+  onClose,
+  onEnviar,
+}: {
+  item: Item;
+  cantidad: number | string;
+  onCantidad: (v: number | string) => void;
+  enviando: boolean;
+  error: string | null;
+  onClose: () => void;
+  onEnviar: () => void;
+}) {
+  const unidades = Number(cantidad);
+  const valida = cantidad !== '' && Number.isInteger(unidades) && unidades > 0;
+
+  return (
+    <Modal
+      opened
+      onClose={onClose}
+      title={`${item.producto} · ${item.tamano ?? `${item.magnitud} ${item.unidad}`}`}
+      centered
+    >
+      <Stack gap="sm">
+        <NumberInput
+          label="¿Cuántas?"
+          min={1}
+          step={1}
+          allowDecimal={false}
+          allowNegative={false}
+          value={cantidad}
+          onChange={onCantidad}
+          error={cantidad !== '' && !valida ? 'Tiene que ser al menos 1.' : undefined}
+          data-autofocus
+        />
+
+        {valida && item.importe != null && (
+          <Text fz="sm" c="var(--ely-texto-2)">
+            Total aproximado:{' '}
+            <Text component="span" fw={600} c="cian.4" className="tabular">
+              {plata(Number(item.importe) * unidades)}
+            </Text>
+          </Text>
+        )}
+
+        {error && (
+          <Alert color="error" variant="light" title="No se pudo enviar el pedido">
+            {error}
+          </Alert>
+        )}
+
+        <Group justify="flex-end" gap="xs" mt="xs">
+          <Button variant="subtle" color="gray" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button loading={enviando} disabled={!valida} onClick={onEnviar}>
+            Enviar pedido
+          </Button>
+        </Group>
+      </Stack>
+    </Modal>
   );
 }

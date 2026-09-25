@@ -171,14 +171,14 @@ export function ProveedoresPage() {
  * Alta y edición de proveedor. Se monta al abrirse, así que el estado inicial
  * sale de las props y no hace falta sincronizarlo con un efecto.
  */
-function ModalProveedor({
+export function ModalProveedor({
   proveedor,
   onClose,
   onGuardado,
 }: {
   proveedor: Proveedor | null;
   onClose: () => void;
-  onGuardado: () => void;
+  onGuardado: (id: string) => void;
 }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -212,7 +212,7 @@ function ModalProveedor({
     setGuardando(true);
     setError(null);
     try {
-      await guardarProveedor(
+      const id = await guardarProveedor(
         {
           nombre: f.valores.nombre.trim(),
           link: f.valores.link.trim(),
@@ -222,7 +222,7 @@ function ModalProveedor({
         },
         proveedor?.id,
       );
-      onGuardado();
+      onGuardado(id);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

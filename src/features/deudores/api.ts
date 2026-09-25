@@ -10,9 +10,9 @@ function revisar<T>(datos: T | null, error: { message: string } | null): T {
 /**
  * Con quién hace negocio Elysium.
  *
- * Al padrón se entra registrándose: la ficha nace con la cuenta y no se cargan
- * personas a mano (MODELO §Identidad). Las que quedaron de antes pueden no tener
- * cuenta, y por eso `rol` es opcional.
+ * Al padrón se entra de dos formas: registrándose, y la ficha nace con la
+ * cuenta, o cargada por un admin cuando compra alguien que no tiene cuenta
+ * (`crearPersona`). Por eso `rol` es opcional.
  *
  * Los dos roles de persona son acumulables y no excluyentes: el mismo estudiante
  * puede fabricar lotes y llevarse productos para revender. Ninguno de los dos en
@@ -96,11 +96,29 @@ export type DatosPersona = {
 };
 
 /**
- * Corregir una ficha. **No hay alta**: una persona entra al padrón cuando se
- * crea la cuenta, y la ficha la escribe el trigger `alta_de_cuenta()` con lo que
- * cargó ella misma. Lo que se edita acá son los datos mal escritos y la
- * condición comercial —revendedora, que no habilita nada y solo define qué
- * precio ve—. Qué puede *hacer* va por `cambiarPermisos` y `cambiarRol`.
+ * Cargar a mano a alguien que compra y no tiene cuenta.
+ *
+ * Va por `crear_persona()` y no por un insert: la función rechaza un teléfono
+ * que ya figure en otra ficha, que es lo que evita tener a la misma persona dos
+ * veces con la deuda partida. Si algún día se registra con ese teléfono,
+ * `alta_de_cuenta()` la vincula a esta ficha en vez de crearle otra.
+ */
+export async function crearPersona(datos: Omit<DatosPersona, 'activo'>): Promise<string> {
+  const { data, error } = await supabase.rpc('crear_persona', {
+    p_nombre: datos.nombre,
+    p_apellido: datos.apellido ?? '',
+    p_telefono: datos.telefono ?? '',
+    p_es_revendedor: datos.es_revendedor,
+    p_notas: datos.notas ?? '',
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/**
+ * Corregir una ficha: los datos mal escritos y la condición comercial
+ * —revendedora, que no habilita nada y solo define qué precio ve—. Qué puede
+ * *hacer* va por `cambiarPermisos` y `cambiarRol`.
  */
 export async function actualizarPersona(id: string, datos: DatosPersona) {
   const { error } = await supabase.from('personas').update(datos).eq('id', id);

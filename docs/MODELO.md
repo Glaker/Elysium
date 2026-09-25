@@ -78,20 +78,24 @@ ficha**: contacto y `es_revendedor`, que no habilita nada y solo dice qué preci
 ve. Habilitar el acceso a la receta no puede ser un switch al lado del teléfono;
 cambiarle la tarifa a alguien sí es un dato más de su ficha.
 
-`personas` sigue separada de `perfiles` aunque hoy toda persona tenga cuenta:
+`personas` está separada de `perfiles`:
 son dos cosas distintas —una es con quién se hace negocio y la otra con qué
 credencial entra— y todo lo comercial apunta a `personas` mientras que solo el
-RLS mira `perfiles`. Lo que cambió con el alta abierta es cómo nace una fila:
-**al padrón se entra registrándose, y solo así**. Ya no se cargan personas a
-mano, y el `INSERT` sobre `personas` no se lo permite a nadie: la única fila que
-entra es la que escribe `alta_de_cuenta()`. Dos caminos para crear a la misma
-persona es la forma conocida de terminar con su deuda partida en dos fichas.
+RLS mira `perfiles`. Una fila nace por **dos puertas, y solo esas dos**: el
+trigger `alta_de_cuenta()` cuando alguien se registra, y `crear_persona()` cuando
+un admin carga a quien compra sin cuenta. El `INSERT` directo sobre `personas`
+no se le permite a nadie.
 
-Consecuencia que conviene tener presente: **una deuda necesita una cuenta**. Una
-venta puede seguir no teniendo persona —la de mostrador, que no genera deuda—,
-pero para deberle plata a alguien ese alguien tiene que haberse registrado.
-Antes no era así, y el precio de que no lo fuera era un padrón lleno de fichas a
-medio cargar que después no matcheaban con quien se registraba.
+La migración 16 había dejado solo la primera —"al padrón se entra
+registrándose"— y con eso **una deuda necesitaba una cuenta**. En uso real no
+aguantó: hay gente que compra, queda debiendo y nunca se va a registrar, y esa
+venta solo se podía cargar como de mostrador, sin deuda. Se reabrió el alta a
+mano (migración 19), pero por una función y no por una policy, porque el riesgo
+que había motivado cerrarla sigue: dos fichas para la misma persona parten su
+deuda al medio. `crear_persona()` rechaza un teléfono que ya figure en otra
+ficha, y el teléfono es lo que usa `alta_de_cuenta()` para vincular a quien se
+registra con la ficha que ya tenía. Es opcional —de algunos compradores no se
+sabe—, y la app avisa que sin él no hay vínculo automático.
 
 Editar la propia ficha va por `actualizar_mis_datos(nombre, apellido, telefono)`
 y no por una policy de `UPDATE`, por una razón concreta: **una policy no puede
@@ -329,6 +333,11 @@ momento. **A partir de ahí es un importe, no un costo.** Por eso el revendedor
 puede ver el importe de su propia deuda sin que se le abran los costos: sigue sin
 poder leer precios de insumo, composición, costos de lote ni el costo de nada que
 no se le haya entregado.
+
+El importe a mano se puede tipear por unidad o por el total de la línea ("los
+tres a $1000"). Se guarda igual como unitario (total ÷ cantidad), y
+`importe_total` se redondea al centavo (migración 20) para que 1000 ÷ 3 × 3 vuelva
+a dar 1000 y no deje una deuda de 0,0000001 que nunca se cancela.
 
 **No hay tabla de deudas.** Una deuda no es un hecho que alguien registra: es lo
 que queda de restarle a una venta lo que se le imputó. Guardarla sería el mismo

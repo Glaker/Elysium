@@ -11,11 +11,12 @@ import {
   TextInput,
   Textarea,
 } from '@mantine/core';
-import { IconInfoCircle } from '@tabler/icons-react';
+import { IconInfoCircle, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { CampoNumerico } from '@/components/ui/CampoNumerico';
 import { listarInsumos, listarProveedores } from '@/features/insumos/api';
+import { ModalProveedor } from '@/features/insumos/ProveedoresPage';
 import {
   actualizarGasto,
   crearGasto,
@@ -63,6 +64,7 @@ export function ModalGasto({
 }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cargandoProveedor, setCargandoProveedor] = useState(false);
 
   const insumos = useAsync(listarInsumos, []);
   const proveedores = useAsync(listarProveedores, []);
@@ -115,6 +117,11 @@ export function ModalGasto({
   const compra = f.valores.esCompraDeInsumo && !editando;
   const insumo = (insumos.datos ?? []).find((i) => i.id === f.valores.insumoId);
   const unidadChica = insumo ? UNIDAD_CHICA[insumo.unidad] : '';
+  // "Otros" es una fila más del padrón de proveedores (migración 19): el
+  // proveedor real se aclara en el comentario.
+  const esOtros =
+    (proveedores.datos ?? []).find((p) => p.id === f.valores.proveedorId)?.nombre ===
+    'Otros';
 
   /** Cerrar el triángulo cantidad × unitario = total sin pisar lo que se tipeó. */
   function alCambiarCantidad(v: number | string) {
@@ -278,15 +285,30 @@ export function ModalGasto({
 
         <Divider label="Cómo se pagó" />
 
-        <Select
-          label="Proveedor"
-          placeholder={proveedores.cargando ? 'Cargando…' : 'Opcional'}
-          searchable
-          clearable
-          data={(proveedores.datos ?? []).map((p) => ({ value: p.id, label: p.nombre }))}
-          value={f.valores.proveedorId}
-          onChange={(v) => f.set('proveedorId', v)}
-        />
+        <Stack gap={4}>
+          <Select
+            label="Proveedor"
+            placeholder={proveedores.cargando ? 'Cargando…' : 'Opcional'}
+            description="Si fue una compra puntual, elegí Otros y aclaralo en el comentario."
+            searchable
+            clearable
+            data={(proveedores.datos ?? []).map((p) => ({
+              value: p.id,
+              label: p.nombre,
+            }))}
+            value={f.valores.proveedorId}
+            onChange={(v) => f.set('proveedorId', v)}
+          />
+          <Button
+            variant="subtle"
+            size="xs"
+            w="fit-content"
+            leftSection={<IconPlus size={14} />}
+            onClick={() => setCargandoProveedor(true)}
+          >
+            No está en la lista: cargar proveedor
+          </Button>
+        </Stack>
 
         <Select
           label="Cuenta"
@@ -306,7 +328,13 @@ export function ModalGasto({
           {...f.texto('formaPago')}
         />
 
-        <Textarea label="Comentario" autosize minRows={2} {...f.texto('comentario')} />
+        <Textarea
+          label="Comentario"
+          placeholder={esOtros ? 'A quién se le compró' : undefined}
+          autosize
+          minRows={2}
+          {...f.texto('comentario')}
+        />
 
         {compra && f.valores.cantidad !== '' && insumo && (
           <Text size="xs" c="dimmed">
@@ -335,6 +363,18 @@ export function ModalGasto({
           </Button>
         </Group>
       </Stack>
+
+      {cargandoProveedor && (
+        <ModalProveedor
+          proveedor={null}
+          onClose={() => setCargandoProveedor(false)}
+          onGuardado={(id) => {
+            setCargandoProveedor(false);
+            proveedores.recargar();
+            f.set('proveedorId', id);
+          }}
+        />
+      )}
     </Modal>
   );
 }

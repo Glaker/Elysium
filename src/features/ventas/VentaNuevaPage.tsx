@@ -1,18 +1,20 @@
 import {
   Alert,
+  Button,
   SegmentedControl,
   Select,
   Text,
   TextInput,
   Textarea,
 } from '@mantine/core';
-import { IconInfoCircle } from '@tabler/icons-react';
+import { IconInfoCircle, IconUserPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Formulario } from '@/components/ui/Formulario';
 import { Pagina } from '@/components/ui/Pagina';
 import { listarPersonas } from '@/features/deudores/api';
+import { ModalPersona } from '@/features/deudores/PersonasPage';
 import { listarUbicaciones } from '@/features/stock/api';
 import {
   crearVenta,
@@ -54,6 +56,7 @@ export function VentaNuevaPage() {
   const navigate = useNavigate();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cargandoPersona, setCargandoPersona] = useState(false);
 
   const personas = useAsync(listarPersonas, []);
   const cuentas = useAsync(listarCuentas, []);
@@ -152,6 +155,18 @@ export function VentaNuevaPage() {
             {...f.campo('aNombreDeId')}
           />
 
+          {/* Quien compra sin cuenta se carga desde acá, sin salir de la venta:
+              queda en el padrón y la deuda tiene a quién imputarse. */}
+          <Button
+            variant="subtle"
+            size="xs"
+            w="fit-content"
+            leftSection={<IconUserPlus size={14} />}
+            onClick={() => setCargandoPersona(true)}
+          >
+            No está en la lista: cargar persona
+          </Button>
+
           {sinPersona && (
             <Alert
               color="advertencia"
@@ -161,7 +176,8 @@ export function VentaNuevaPage() {
             >
               <Text size="xs">
                 Sin persona la venta se registra igual y descuenta stock, pero no puede
-                generar deuda: no hay a quién imputarle un pago.
+                generar deuda: no hay a quién imputarle un pago. Si queda debiendo y no
+                está en la lista, cargala con el botón de arriba.
               </Text>
             </Alert>
           )}
@@ -213,6 +229,18 @@ export function VentaNuevaPage() {
           <Textarea label="Notas" autosize minRows={2} {...f.texto('notas')} />
         </Formulario.Seccion>
       </Formulario>
+
+      {cargandoPersona && (
+        <ModalPersona
+          persona={null}
+          onClose={() => setCargandoPersona(false)}
+          onGuardado={(id) => {
+            setCargandoPersona(false);
+            personas.recargar();
+            f.set('personaId', id);
+          }}
+        />
+      )}
     </Pagina>
   );
 }
