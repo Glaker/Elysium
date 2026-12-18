@@ -59,3 +59,22 @@ export function diasDesde(iso: string | null | undefined): number | null {
 
 /** La unidad chica de cada unidad de compra (MODELO §1). */
 export const UNIDAD_CHICA: Record<string, string> = { kg: 'g', l: 'ml', unidad: 'u' };
+
+const MESES = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** `2026-03-01` → `mar 26`. */
+export const etiquetaMes = (iso: string) =>
+  `${MESES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(2, 4)}`;

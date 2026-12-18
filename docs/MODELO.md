@@ -601,3 +601,24 @@ roles desde el padrón. `seed.sql` usa el mismo patrón para sus dos usuarios de
 - **Combos** (§12). Tercera ola. El grafo de composición los admite después.
 - **Aceites.** Fuera de alcance (§12); la línea de negocio queda cargada porque
   §8 la nombra en la conciliación.
+
+---
+
+## Kits (2026-12-18)
+
+Un producto con `es_kit` se arma con tamaños de otros productos
+(`kit_componentes`: kit, componente, cantidad). El kit tiene su propio tamaño
+(en `u`) y su propio precio de venta, pero **no tiene stock**: `confirmar_venta`
+emite los movimientos de salida de cada componente (cantidad del kit ×
+cantidad del componente), y `anular_venta` los devuelve como a cualquier otro.
+En una entrega para reventa, el costo del kit es la suma de los costos de sus
+componentes (`costo_kit`). Un kit no puede llevar otro kit adentro.
+
+`productos.inci` y `productos.formula_texto` son texto libre de ficha: no
+participan del costo, que sigue saliendo de `formula_lineas`.
+
+Reportes del admin (funciones `security invoker`, la RLS hace el resto):
+`resumen_economico`, `caja_por_cuenta` e `historico_productos`. En el
+histórico, lo vendido sale de `venta_lineas` y no de los movimientos —las ventas
+importadas del Excel no movieron stock—, y por eso el stock excluye los
+movimientos de venta y entrega.

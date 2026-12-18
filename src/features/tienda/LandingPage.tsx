@@ -179,8 +179,48 @@ export function LandingPage() {
                     root: { background: 'transparent', borderColor: 'var(--ely-borde)' },
                   }}
                 >
-                  Nuestro origen
+                  Quiénes somos
                 </Button>
+              </Group>
+
+              {/* La entrada directa a WhatsApp e Instagram, sin bajar hasta el contacto. */}
+              <Group gap={18} mt={28}>
+                <Text fz={13} c="var(--ely-texto-3)">
+                  Hablemos:
+                </Text>
+                <Group
+                  gap={7}
+                  renderRoot={(p) => (
+                    <a href={linkWhatsapp()} target="_blank" rel="noreferrer" {...p} />
+                  )}
+                  c="var(--ely-texto-2)"
+                  style={{ textDecoration: 'none' }}
+                  className="link-nav"
+                >
+                  <IconBrandWhatsapp size={18} color="#25d366" />
+                  <Text fz={14} fw={500}>
+                    WhatsApp
+                  </Text>
+                </Group>
+                <Group
+                  gap={7}
+                  renderRoot={(p) => (
+                    <a
+                      href={`https://instagram.com/${CONTACTO.instagram}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      {...p}
+                    />
+                  )}
+                  c="var(--ely-texto-2)"
+                  style={{ textDecoration: 'none' }}
+                  className="link-nav"
+                >
+                  <IconBrandInstagram size={18} color="#e1306c" />
+                  <Text fz={14} fw={500}>
+                    @{CONTACTO.instagram}
+                  </Text>
+                </Group>
               </Group>
             </Box>
 
@@ -359,7 +399,7 @@ export function LandingPage() {
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={64}>
             <Aparecer>
               <Text className="rotulo" mb={10}>
-                Nuestro origen
+                Quiénes somos
               </Text>
               <h2 className="titulo-seccion" style={{ margin: 0 }}>
                 Nacimos en un laboratorio, no en una góndola.

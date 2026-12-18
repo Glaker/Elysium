@@ -18,6 +18,7 @@ import {
   IconInbox,
   IconBuildingFactory2,
   IconCalculator,
+  IconChartBar,
   IconFlask,
   IconUser,
   IconReceipt2,
@@ -56,7 +57,7 @@ type Grupo = { titulo?: string; areas: Area[] };
  * que se abre cuando entra alguien nuevo, no a diario.
  */
 const GRUPOS: Grupo[] = [
-  { areas: [{ nombre: 'Inicio', ruta: '/admin', icono: IconHome }] },
+  { areas: [{ nombre: 'Tablero', ruta: '/admin', icono: IconHome }] },
   {
     titulo: 'Producción',
     areas: [
@@ -79,6 +80,7 @@ const GRUPOS: Grupo[] = [
       { nombre: 'Ventas', ruta: '/admin/ventas', icono: IconShoppingCart },
       { nombre: 'Gastos', ruta: '/admin/gastos', icono: IconReceipt2 },
       { nombre: 'Deudores', ruta: '/admin/deudores', icono: IconUsersGroup },
+      { nombre: 'Análisis económico', ruta: '/admin/economia', icono: IconChartBar },
       { nombre: 'Simulador', ruta: '/admin/simulador', icono: IconCalculator },
     ],
   },

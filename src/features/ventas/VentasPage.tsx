@@ -1,5 +1,10 @@
 import { Alert, Anchor, Button, Group, Select, Text } from '@mantine/core';
-import { IconAlertTriangle, IconPlus, IconWallet } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconHistory,
+  IconPlus,
+  IconWallet,
+} from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -157,6 +162,14 @@ export function VentasPage() {
             leftSection={<IconWallet size={15} />}
           >
             Cuentas
+          </Button>
+          <Button
+            variant="default"
+            component={Link}
+            to="/admin/ventas/historico"
+            leftSection={<IconHistory size={15} />}
+          >
+            Histórico
           </Button>
           <Button
             component={Link}

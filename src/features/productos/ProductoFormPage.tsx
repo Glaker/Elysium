@@ -22,6 +22,9 @@ type Valores = {
   margen: number | string;
   descripcion: string;
   categoria: string | null;
+  inci: string;
+  formulaTexto: string;
+  esKit: boolean;
   activo: boolean;
 };
 
@@ -31,6 +34,9 @@ const VACIO: Valores = {
   margen: '',
   descripcion: '',
   categoria: null,
+  inci: '',
+  formulaTexto: '',
+  esKit: false,
   activo: true,
 };
 
@@ -62,6 +68,9 @@ export function ProductoFormPage() {
       margen: p.margenPct ?? '',
       descripcion: p.descripcion ?? '',
       categoria: p.categoria,
+      inci: p.inci ?? '',
+      formulaTexto: p.formulaTexto ?? '',
+      esKit: p.esKit,
       activo: p.activo,
     });
   }, [existente.datos, reiniciar]);
@@ -78,6 +87,9 @@ export function ProductoFormPage() {
       margen_pct: f.valores.margen === '' ? null : Number(f.valores.margen),
       descripcion: f.valores.descripcion.trim() || null,
       categoria: f.valores.categoria,
+      inci: f.valores.inci.trim() || null,
+      formula_texto: f.valores.formulaTexto.trim() || null,
+      es_kit: f.valores.esKit,
       activo: f.valores.activo,
     };
 
@@ -166,6 +178,32 @@ export function ProductoFormPage() {
           minRows={2}
           maxRows={6}
           {...f.texto('descripcion')}
+        />
+
+        <Textarea
+          label="Nomenclatura INCI"
+          description="Los ingredientes con su nombre INCI, como van en la etiqueta."
+          placeholder="Aqua, Cocos Nucifera Oil, Tocopherol…"
+          autosize
+          minRows={2}
+          maxRows={8}
+          {...f.texto('inci')}
+        />
+
+        <Textarea
+          label="Fórmula"
+          description="Texto libre, de referencia. No cambia el costo: eso sale de la fórmula de cada tamaño."
+          autosize
+          minRows={3}
+          maxRows={12}
+          {...f.texto('formulaTexto')}
+        />
+
+        <Switch
+          label="Es un kit"
+          description="Se arma con otros productos: al venderlo se descuentan sus componentes, no el kit. Los componentes se eligen en la ficha."
+          checked={f.valores.esKit}
+          onChange={(e) => f.set('esKit', e.currentTarget.checked)}
         />
 
         <Switch

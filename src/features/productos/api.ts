@@ -67,6 +67,12 @@ export type Producto = {
   descripcion: string | null;
   /** Sección de la tienda pública. Nulo = solo aparece en "Todos". */
   categoria: string | null;
+  /** Nomenclatura INCI. Texto libre, lo carga Johanna. */
+  inci: string | null;
+  /** Fórmula descriptiva, texto libre. La receta de costo es `formula_lineas`. */
+  formulaTexto: string | null;
+  /** Un kit no se fabrica: se arma con otros tamaños (`kit_componentes`). */
+  esKit: boolean;
   activo: boolean;
   tamanos: Tamano[];
 };
@@ -126,7 +132,7 @@ export async function listarProductos(): Promise<Producto[]> {
     supabase
       .from('productos')
       .select(
-        'id, nombre, linea_negocio_id, margen_pct, descripcion, categoria, activo, lineas_negocio (nombre)',
+        'id, nombre, linea_negocio_id, margen_pct, descripcion, categoria, inci, formula_texto, es_kit, activo, lineas_negocio (nombre)',
       )
       .order('nombre'),
     supabase
@@ -197,6 +203,9 @@ export async function listarProductos(): Promise<Producto[]> {
     margenPct: f.margen_pct,
     descripcion: f.descripcion,
     categoria: f.categoria,
+    inci: f.inci,
+    formulaTexto: f.formula_texto,
+    esKit: f.es_kit,
     activo: f.activo,
     tamanos: porProducto.get(f.id) ?? [],
   }));
@@ -222,6 +231,9 @@ export type DatosProducto = {
   margen_pct: number | null;
   descripcion: string | null;
   categoria: string | null;
+  inci: string | null;
+  formula_texto: string | null;
+  es_kit: boolean;
   activo: boolean;
 };
 
@@ -498,5 +510,51 @@ export async function registrarPrecioVenta(entrada: {
     },
     { onConflict: 'tamano_id,variante,vigente_desde' },
   );
+  if (error) throw new Error(error.message);
+}
+
+// ---------------------------------------------------------------- kits
+
+export type ComponenteKit = {
+  id: string;
+  kitTamanoId: string;
+  componenteTamanoId: string;
+  cantidad: number;
+};
+
+/** Qué lleva cada tamaño de un kit. */
+export async function listarComponentes(
+  kitTamanoIds: string[],
+): Promise<ComponenteKit[]> {
+  if (kitTamanoIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('kit_componentes')
+    .select('id, kit_tamano_id, componente_tamano_id, cantidad')
+    .in('kit_tamano_id', kitTamanoIds);
+  if (error) throw new Error(error.message);
+  return data.map((c) => ({
+    id: c.id,
+    kitTamanoId: c.kit_tamano_id,
+    componenteTamanoId: c.componente_tamano_id,
+    cantidad: Number(c.cantidad),
+  }));
+}
+
+export async function guardarComponente(
+  kitTamanoId: string,
+  componenteTamanoId: string,
+  cantidad: number,
+) {
+  const { error } = await supabase
+    .from('kit_componentes')
+    .upsert(
+      { kit_tamano_id: kitTamanoId, componente_tamano_id: componenteTamanoId, cantidad },
+      { onConflict: 'kit_tamano_id,componente_tamano_id' },
+    );
+  if (error) throw new Error(error.message);
+}
+
+export async function quitarComponente(id: string) {
+  const { error } = await supabase.from('kit_componentes').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }

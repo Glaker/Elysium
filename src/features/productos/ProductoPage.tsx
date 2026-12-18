@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Alert,
+  Badge,
   Button,
   Divider,
   Group,
@@ -39,6 +40,7 @@ import {
   type Variante,
 } from '@/features/productos/api';
 import { CostoResumen, EstadoFormula } from '@/features/productos/celdas';
+import { KitComponentes } from '@/features/productos/KitComponentes';
 import { ModalPrecioVenta } from '@/features/productos/ModalPrecioVenta';
 import { ModalTamano } from '@/features/productos/ModalTamano';
 import { useAsync } from '@/lib/useAsync';
@@ -53,6 +55,26 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
         {children}
       </Group>
     </Stack>
+  );
+}
+
+/** INCI y fórmula: texto libre que carga Johanna. Vacío se dice, no se esconde. */
+function TextoDeFicha({ titulo, texto }: { titulo: string; texto: string | null }) {
+  return (
+    <Paper withBorder p="md">
+      <Text size="xs" c="dimmed" tt="uppercase" style={{ letterSpacing: 0.5 }} mb={6}>
+        {titulo}
+      </Text>
+      {texto ? (
+        <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+          {texto}
+        </Text>
+      ) : (
+        <Text size="sm" c="dimmed">
+          Sin cargar. Se completa desde Editar.
+        </Text>
+      )}
+    </Paper>
   );
 }
 
@@ -174,6 +196,11 @@ export function ProductoPage() {
         <Group gap="sm">
           {p?.nombre ?? '…'}
           {p && !p.activo && <BadgeEstado>Inactivo</BadgeEstado>}
+          {p?.esKit && (
+            <Badge variant="light" color="cian">
+              Kit
+            </Badge>
+          )}
         </Group>
       }
       descripcion={p?.descripcion ?? undefined}
@@ -243,6 +270,13 @@ export function ProductoPage() {
         )}
       </Paper>
 
+      {p && (
+        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+          <TextoDeFicha titulo="Nomenclatura INCI" texto={p.inci} />
+          <TextoDeFicha titulo="Fórmula" texto={p.formulaTexto} />
+        </SimpleGrid>
+      )}
+
       <Stack gap="xs">
         <Group justify="space-between" align="flex-end">
           <Text fw={600} size="sm">
@@ -309,6 +343,8 @@ export function ProductoPage() {
           )}
         />
       </Stack>
+
+      {p?.esKit && <KitComponentes tamanos={p.tamanos} />}
 
       {p && editandoTamano !== undefined && (
         <ModalTamano

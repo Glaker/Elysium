@@ -40,7 +40,7 @@ import { CONTACTO, linkWhatsapp } from '@/features/tienda/marca';
 const NAV = [
   { a: '/', texto: 'Inicio' },
   { a: '/catalogo', texto: 'Catálogo' },
-  { a: '/#nosotros', texto: 'Nosotros' },
+  { a: '/#nosotros', texto: 'Quiénes somos' },
   { a: '/#preguntas', texto: 'Preguntas' },
   { a: '/#contacto', texto: 'Contacto' },
 ];
@@ -400,7 +400,7 @@ function PieTienda() {
               Elysium
             </Text>
             <Link to="/#nosotros">
-              <Text fz={14}>Nuestro origen</Text>
+              <Text fz={14}>Quiénes somos</Text>
             </Link>
             <Link to="/#preguntas">
               <Text fz={14}>Preguntas frecuentes</Text>

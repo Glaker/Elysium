@@ -33,6 +33,8 @@ import { CuentasPage } from '@/features/ventas/CuentasPage';
 import { VentaNuevaPage } from '@/features/ventas/VentaNuevaPage';
 import { VentaPage } from '@/features/ventas/VentaPage';
 import { VentasPage } from '@/features/ventas/VentasPage';
+import { HistoricoPage } from '@/features/ventas/HistoricoPage';
+import { EconomiaPage } from '@/features/economia/EconomiaPage';
 import { InicioPage as InicioAdminPage } from '@/features/inicio/InicioPage';
 import { CatalogoPage } from '@/features/tienda/CatalogoPage';
 import { LandingPage } from '@/features/tienda/LandingPage';
@@ -119,6 +121,7 @@ export const router = createBrowserRouter([
           { path: 'ventas', element: <VentasPage /> },
           { path: 'ventas/nueva', element: <VentaNuevaPage /> },
           { path: 'ventas/cuentas', element: <CuentasPage /> },
+          { path: 'ventas/historico', element: <HistoricoPage /> },
           // Los pedidos vivían dentro de ventas; ahora cuelgan del stock, que
           // es contra lo que se responden. El link viejo sigue entrando.
           {
@@ -130,6 +133,7 @@ export const router = createBrowserRouter([
           { path: 'deudores/:id', element: <DeudorPage /> },
           { path: 'personas', element: <PersonasPage /> },
           { path: 'gastos', element: <GastosPage /> },
+          { path: 'economia', element: <EconomiaPage /> },
           { path: 'simulador', element: <SimuladorPage /> },
           { path: 'simulador/calculadora', element: <CalculadoraPage /> },
         ],

@@ -371,6 +371,27 @@ export type Database = {
           },
         ];
       };
+      kit_componentes: {
+        Row: {
+          cantidad: number;
+          componente_tamano_id: string;
+          id: string;
+          kit_tamano_id: string;
+        };
+        Insert: {
+          cantidad?: number;
+          componente_tamano_id: string;
+          id?: string;
+          kit_tamano_id: string;
+        };
+        Update: {
+          cantidad?: number;
+          componente_tamano_id?: string;
+          id?: string;
+          kit_tamano_id?: string;
+        };
+        Relationships: [];
+      };
       lineas_negocio: {
         Row: {
           activo: boolean;
@@ -1074,7 +1095,10 @@ export type Database = {
           categoria: string | null;
           creado_en: string;
           descripcion: string | null;
+          es_kit: boolean;
+          formula_texto: string | null;
           id: string;
+          inci: string | null;
           linea_negocio_id: string | null;
           margen_pct: number | null;
           nombre: string;
@@ -1084,7 +1108,10 @@ export type Database = {
           categoria?: string | null;
           creado_en?: string;
           descripcion?: string | null;
+          es_kit?: boolean;
+          formula_texto?: string | null;
           id?: string;
+          inci?: string | null;
           linea_negocio_id?: string | null;
           margen_pct?: number | null;
           nombre: string;
@@ -1094,7 +1121,10 @@ export type Database = {
           categoria?: string | null;
           creado_en?: string;
           descripcion?: string | null;
+          es_kit?: boolean;
+          formula_texto?: string | null;
           id?: string;
+          inci?: string | null;
           linea_negocio_id?: string | null;
           margen_pct?: number | null;
           nombre?: string;
@@ -1871,6 +1901,44 @@ export type Database = {
           unidad: Database['public']['Enums']['unidad_tamano'];
         }[];
       };
+      caja_por_cuenta: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: {
+          cuenta: string;
+          cuenta_id: string | null;
+          entradas: number;
+          salidas: number;
+        }[];
+      };
+      historico_productos: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: {
+          en_kits: number;
+          entradas: number | null;
+          es_kit: boolean;
+          final: number | null;
+          ajustes: number | null;
+          importe: number;
+          inicial: number | null;
+          magnitud: number;
+          producto: string;
+          tamano: string | null;
+          tamano_id: string;
+          unidad: Database['public']['Enums']['unidad_tamano'];
+          vendidas: number;
+        }[];
+      };
+      resumen_economico: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: {
+          cobrado_contado: number;
+          cobrado_pagos: number;
+          gastos: number;
+          mes: string;
+          vendido: number;
+          ventas: number;
+        }[];
+      };
       catalogo_para_usuario: {
         Args: never;
         Returns: {
@@ -2120,7 +2188,7 @@ export type Database = {
       tipo_solicitud: 'producto' | 'materia_prima';
       tipo_venta: 'directa' | 'entrega_reventa';
       unidad_insumo: 'kg' | 'l' | 'unidad';
-      unidad_tamano: 'g' | 'ml';
+      unidad_tamano: 'g' | 'ml' | 'u';
       variante_producto: 'elysium' | 'marca_blanca';
     };
     CompositeTypes: {
@@ -2296,7 +2364,7 @@ export const Constants = {
       tipo_solicitud: ['producto', 'materia_prima'],
       tipo_venta: ['directa', 'entrega_reventa'],
       unidad_insumo: ['kg', 'l', 'unidad'],
-      unidad_tamano: ['g', 'ml'],
+      unidad_tamano: ['g', 'ml', 'u'],
       variante_producto: ['elysium', 'marca_blanca'],
     },
   },

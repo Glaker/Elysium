@@ -123,6 +123,7 @@ export function ModalTamano({
             data={[
               { value: 'g', label: 'Gramos (g)' },
               { value: 'ml', label: 'Mililitros (ml)' },
+              { value: 'u', label: 'Unidades (u) — para kits' },
             ]}
             value={f.valores.unidad}
             onChange={(v) => f.set('unidad', (v ?? 'g') as UnidadTamano)}

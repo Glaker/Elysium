@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   Paper,
+  Progress,
   SimpleGrid,
   Stack,
   Text,
@@ -17,7 +18,10 @@ import {
 } from '@tabler/icons-react';
 import { Link } from 'react-router';
 
+import { BarrasMensuales } from '@/components/ui/BarrasMensuales';
 import { Pagina } from '@/components/ui/Pagina';
+import { periodoDe } from '@/lib/periodo';
+import { historicoProductos, resumenEconomico } from '@/features/economia/api';
 import { cargarResumen } from '@/features/inicio/api';
 import { cantidad, importe } from '@/lib/formato';
 import { useAsync } from '@/lib/useAsync';
@@ -42,6 +46,21 @@ type Tarjeta = {
  */
 export function InicioPage() {
   const { datos, cargando, error } = useAsync(cargarResumen, []);
+  const meses = useAsync(() => resumenEconomico(periodoDe('12m')), []);
+  // Los más vendidos de los últimos 90 días, por lo facturado.
+  const top = useAsync(async () => {
+    const hasta = new Date();
+    const desde = new Date(hasta.getTime() - 90 * 864e5);
+    const filas = await historicoProductos({
+      desde: desde.toISOString().slice(0, 10),
+      hasta: hasta.toISOString().slice(0, 10),
+    });
+    return filas
+      .filter((f) => f.importe > 0)
+      .sort((a, b) => b.importe - a.importe)
+      .slice(0, 6);
+  }, []);
+  const maxTop = Math.max(1, ...(top.datos ?? []).map((f) => f.importe));
 
   const tarjetas: Tarjeta[] = [
     {
@@ -75,8 +94,8 @@ export function InicioPage() {
 
   return (
     <Pagina
-      titulo="Inicio"
-      descripcion="Lo que está esperando respuesta, y cómo viene el mes."
+      titulo="Tablero de control"
+      descripcion="Lo que está esperando respuesta, cómo viene el año y qué es lo que más se vende."
       acciones={
         <>
           <Button
@@ -134,6 +153,69 @@ export function InicioPage() {
             </Text>
           </Paper>
         ))}
+      </SimpleGrid>
+
+      <SimpleGrid cols={{ base: 1, lg: 3 }} spacing="md">
+        <Paper withBorder p="md" style={{ gridColumn: 'span 2' }}>
+          <Group justify="space-between" mb="sm">
+            <Text fw={600} size="sm">
+              Últimos 12 meses
+            </Text>
+            <Anchor component={Link} to="/admin/economia" size="xs" c="cian.4">
+              Ver análisis económico
+            </Anchor>
+          </Group>
+          {meses.datos && (
+            <BarrasMensuales
+              series={[
+                { nombre: 'Vendido', color: 'var(--mantine-color-cian-6)' },
+                { nombre: 'Gastos', color: 'var(--mantine-color-advertencia-6)' },
+              ]}
+              puntos={meses.datos.map((m) => ({
+                mes: m.mes,
+                valores: [m.vendido, m.gastos],
+              }))}
+              formato={(n) => importe(n, 'ARS')}
+            />
+          )}
+        </Paper>
+
+        <Paper withBorder p="md">
+          <Group justify="space-between" mb="sm">
+            <Text fw={600} size="sm">
+              Lo más vendido · 90 días
+            </Text>
+            <Anchor component={Link} to="/admin/ventas/historico" size="xs" c="cian.4">
+              Histórico
+            </Anchor>
+          </Group>
+          <Stack gap={10}>
+            {(top.datos ?? []).map((f) => (
+              <Stack key={f.tamanoId} gap={3}>
+                <Group justify="space-between" wrap="nowrap" gap="xs">
+                  <Text size="sm" truncate>
+                    {f.producto}{' '}
+                    <Text span size="xs" c="dimmed">
+                      {f.tamano}
+                    </Text>
+                  </Text>
+                  <Text size="sm" className="tabular" style={{ flexShrink: 0 }}>
+                    {importe(f.importe, 'ARS')}
+                  </Text>
+                </Group>
+                <Progress value={(f.importe / maxTop) * 100} size={4} color="cian" />
+                <Text size="xs" c="dimmed">
+                  {cantidad(f.vendidas)} unidades
+                </Text>
+              </Stack>
+            ))}
+            {top.datos?.length === 0 && (
+              <Text size="sm" c="dimmed">
+                No hubo ventas en los últimos 90 días.
+              </Text>
+            )}
+          </Stack>
+        </Paper>
       </SimpleGrid>
 
       {/*
