@@ -20,7 +20,7 @@ export function RutaProductora() {
   return perfil?.rol === 'admin' || persona?.esProductor ? (
     <Outlet />
   ) : (
-    <Navigate to="/" replace />
+    <Navigate to="/panel" replace />
   );
 }
 

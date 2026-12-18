@@ -1071,6 +1071,7 @@ export type Database = {
       productos: {
         Row: {
           activo: boolean;
+          categoria: string | null;
           creado_en: string;
           descripcion: string | null;
           id: string;
@@ -1080,6 +1081,7 @@ export type Database = {
         };
         Insert: {
           activo?: boolean;
+          categoria?: string | null;
           creado_en?: string;
           descripcion?: string | null;
           id?: string;
@@ -1089,6 +1091,7 @@ export type Database = {
         };
         Update: {
           activo?: boolean;
+          categoria?: string | null;
           creado_en?: string;
           descripcion?: string | null;
           id?: string;
@@ -1850,6 +1853,22 @@ export type Database = {
           lleva_merma: boolean;
           merma: number;
           unidad: Database['public']['Enums']['unidad_insumo'];
+        }[];
+      };
+      catalogo_tienda: {
+        Args: never;
+        Returns: {
+          base: string;
+          categoria: string | null;
+          completo: boolean;
+          descripcion: string | null;
+          importe: number;
+          magnitud: number;
+          producto: string;
+          producto_id: string;
+          tamano: string;
+          tamano_id: string;
+          unidad: Database['public']['Enums']['unidad_tamano'];
         }[];
       };
       catalogo_para_usuario: {

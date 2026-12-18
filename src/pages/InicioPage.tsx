@@ -126,21 +126,21 @@ export function InicioPage() {
 
   const atajos: Atajo[] = [
     {
-      a: '/productos',
-      texto: 'Productos',
+      a: '/catalogo',
+      texto: 'Tienda',
       pie: 'El catálogo con tu precio',
       icono: IconBoxSeam,
     },
     ...(produce
       ? ([
           {
-            a: '/materia-prima',
+            a: '/panel/materia-prima',
             texto: 'Materia prima',
             pie: 'Cuánto insumo pedir para fabricar',
             icono: IconFlask,
           },
           {
-            a: '/produccion',
+            a: '/panel/produccion',
             texto: 'Producción',
             pie: 'Cargar el resultado de lo que fabricaste',
             icono: IconBuildingFactory2,
@@ -167,7 +167,7 @@ export function InicioPage() {
       */}
       {sinReportar > 0 && (
         <Group
-          renderRoot={(props) => <Link to="/produccion" {...props} />}
+          renderRoot={(props) => <Link to="/panel/produccion" {...props} />}
           justify="space-between"
           wrap="nowrap"
           gap="md"
@@ -280,8 +280,8 @@ export function InicioPage() {
         ) : (
           <Text fz={13} c="var(--ely-texto-2)">
             Todavía no pediste nada. Se pide desde{' '}
-            <Text component={Link} to="/productos" c="cian.4" inherit>
-              Productos
+            <Text component={Link} to="/catalogo" c="cian.4" inherit>
+              la tienda
             </Text>
             .
           </Text>

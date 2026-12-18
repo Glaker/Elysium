@@ -301,3 +301,501 @@ input[inputmode='decimal'] {
     animation: none;
   }
 }
+
+/*
+ * ---------------------------------------------------------------------------
+ * La tienda pública: portada y catálogo (docs/DISENIO-USUARIO.md §8).
+ *
+ * Es la misma "noche eléctrica" que el front del usuario —va adentro de
+ * `.usuario`, así que hereda tokens y tipografías— pero es una vidriera y no
+ * una app: acá sí hay tarjetas, más aire y decoración. Todo cuelga de `.tienda`.
+ * ---------------------------------------------------------------------------
+ */
+.tienda {
+  --tienda-ancho: 1180px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.tienda .contenedor {
+  width: 100%;
+  max-width: var(--tienda-ancho);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .tienda .contenedor {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+/* Encabezado fijo con el fondo esmerilado: el contenido pasa por debajo. */
+.tienda .encabezado-tienda {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(23, 20, 31, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--ely-borde-tenue);
+}
+
+.tienda .link-nav {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ely-texto-2);
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.tienda .link-nav:hover {
+  color: var(--ely-texto);
+}
+
+.tienda .link-nav[aria-current='page'] {
+  color: var(--ely-texto);
+  border-bottom-color: var(--mantine-color-cian-4);
+}
+
+/* ------------------------------------------------------------------ hero */
+
+.tienda .hero {
+  position: relative;
+  padding: 56px 0 72px;
+}
+
+@media (min-width: 992px) {
+  .tienda .hero {
+    padding: 96px 0 112px;
+  }
+}
+
+/* Trama de puntos —la "placa de laboratorio"— que se apaga hacia los bordes. */
+.tienda .trama {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(174, 168, 189, 0.16) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 60% at 60% 40%,
+    #000 0%,
+    transparent 75%
+  );
+}
+
+.tienda .titulo-hero {
+  font-family: var(--ely-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  font-size: clamp(40px, 7vw, 76px);
+}
+
+/* La palabra que lleva el color de la marca: el degradado del matraz. */
+.tienda .acento {
+  background: linear-gradient(100deg, #b48cff 0%, #863bff 40%, #3ac7f8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* La composición de la derecha: el logo en órbitas, con ingredientes alrededor. */
+.tienda .orbita {
+  position: relative;
+  width: min(440px, 86vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.tienda .anillo {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(134, 59, 255, 0.28);
+}
+
+.tienda .anillo.punteado {
+  border-style: dashed;
+  border-color: rgba(58, 199, 248, 0.25);
+  animation: girar 60s linear infinite;
+}
+
+.tienda .anillo.lento {
+  animation: girar 110s linear infinite reverse;
+}
+
+/* Un punto de luz que viaja sobre el anillo. */
+.tienda .anillo .satelite {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--mantine-color-cian-4);
+  box-shadow: 0 0 18px 4px rgba(58, 199, 248, 0.55);
+}
+
+.tienda .anillo.lento .satelite {
+  background: #a77bff;
+  box-shadow: 0 0 18px 4px rgba(134, 59, 255, 0.6);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tienda .nucleo {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #2d2540 0%, #1b1726 70%);
+  border: 1px solid var(--ely-borde);
+  box-shadow:
+    0 0 0 10px rgba(134, 59, 255, 0.06),
+    0 30px 80px -20px rgba(134, 59, 255, 0.55);
+}
+
+.tienda .etiqueta-flotante {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ely-texto);
+  background: rgba(34, 29, 45, 0.86);
+  border: 1px solid var(--ely-borde);
+  backdrop-filter: blur(6px);
+  animation: flotar 6s ease-in-out infinite;
+}
+
+.tienda .etiqueta-flotante:nth-child(2n) {
+  animation-delay: -3s;
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------------------------------------------------------- secciones */
+
+.tienda .seccion {
+  padding: 72px 0;
+  position: relative;
+}
+
+@media (min-width: 992px) {
+  .tienda .seccion {
+    padding: 104px 0;
+  }
+}
+
+.tienda .titulo-seccion {
+  font-family: var(--ely-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  font-size: clamp(30px, 4.2vw, 46px);
+}
+
+/* La franja de valores: una sola línea, separada por filetes. */
+.tienda .franja {
+  border-top: 1px solid var(--ely-borde-tenue);
+  border-bottom: 1px solid var(--ely-borde-tenue);
+  background: linear-gradient(90deg, rgba(134, 59, 255, 0.05), rgba(58, 199, 248, 0.04));
+}
+
+/* ------------------------------------------------------------ tarjetas */
+
+.tienda .tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--ely-superficie);
+  border: 1px solid var(--ely-borde-tenue);
+  overflow: hidden;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.tienda .tarjeta:hover {
+  transform: translateY(-3px);
+  border-color: var(--ely-borde);
+  box-shadow: 0 22px 50px -26px rgba(134, 59, 255, 0.6);
+}
+
+.tienda .tarjeta-categoria {
+  text-decoration: none;
+  color: inherit;
+  min-height: 210px;
+  padding: 22px;
+  justify-content: space-between;
+}
+
+/* El tile del producto: no hay fotos todavía, así que es un dibujo propio. */
+.tienda .tile {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tienda .tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(160deg, #000 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 70%);
+}
+
+.tienda .tile .frasco {
+  position: relative;
+  border-radius: 18px 18px 22px 22px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.05) 60%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 24px 40px -18px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 260ms ease;
+}
+
+.tienda .tarjeta:hover .tile .frasco {
+  transform: translateY(-4px) rotate(-3deg);
+}
+
+.tienda .tile .tapa {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 46%;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #f4f2f9, #aea8bd);
+  opacity: 0.85;
+}
+
+.tienda .chip-tile {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(17, 15, 24, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+/* El control de cantidad: − n +, el mismo en la tarjeta y en el carrito. */
+.tienda .stepper,
+.carrito .stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ely-borde);
+  border-radius: 999px;
+  height: 36px;
+}
+
+.tienda .stepper button,
+.carrito .stepper button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  width: 36px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ely-texto-2);
+  border-radius: 999px;
+}
+
+.tienda .stepper button:hover,
+.carrito .stepper button:hover {
+  color: var(--ely-texto);
+  background: var(--ely-superficie-alta);
+}
+
+/* Filtros del catálogo: pastillas, la activa en cian. */
+.tienda .filtro {
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ely-texto-2);
+  border: 1px solid var(--ely-borde-tenue);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.tienda .filtro:hover {
+  color: var(--ely-texto);
+  border-color: var(--ely-borde);
+}
+
+.tienda .filtro[aria-pressed='true'] {
+  color: #110f18;
+  background: var(--mantine-color-cian-4);
+  border-color: var(--mantine-color-cian-4);
+  font-weight: 600;
+}
+
+/* La cita del origen: un bloque con borde de luz. */
+.tienda .borde-luz {
+  position: relative;
+  border-radius: 24px;
+  background: var(--ely-superficie);
+  isolation: isolate;
+}
+
+.tienda .borde-luz::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 25px;
+  background: linear-gradient(135deg, rgba(134, 59, 255, 0.8), rgba(58, 199, 248, 0.6));
+}
+
+.tienda .borde-luz::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  background: var(--ely-superficie);
+}
+
+/* La línea de tiempo del origen. */
+.tienda .hito {
+  position: relative;
+  padding-left: 28px;
+  padding-bottom: 26px;
+  border-left: 1px solid var(--ely-borde);
+  margin-left: 6px;
+}
+
+.tienda .hito:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.tienda .hito::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ely-fondo);
+  border: 2px solid var(--ely-violeta);
+}
+
+.tienda .hito:last-child::before {
+  background: var(--mantine-color-cian-4);
+  border-color: var(--mantine-color-cian-4);
+  box-shadow: 0 0 14px rgba(58, 199, 248, 0.6);
+}
+
+.tienda .pie-tienda {
+  margin-top: auto;
+  border-top: 1px solid var(--ely-borde-tenue);
+  background: #13111a;
+}
+
+.tienda .pie-tienda a {
+  text-decoration: none;
+  color: var(--ely-texto-2);
+}
+
+.tienda .pie-tienda a:hover {
+  color: var(--ely-texto);
+}
+
+/* Aparición al entrar en pantalla (la pone `useAparecer`). */
+.tienda .aparecer {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
+}
+
+.tienda .aparecer.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tienda .anillo.punteado,
+  .tienda .anillo.lento,
+  .tienda .etiqueta-flotante {
+    animation: none;
+  }
+
+  .tienda .tarjeta,
+  .tienda .tarjeta:hover,
+  .tienda .tarjeta:hover .tile .frasco {
+    transition: none;
+    transform: none;
+  }
+
+  .tienda .aparecer {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

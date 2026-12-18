@@ -12,7 +12,7 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import {
   IconArrowsLeftRight,
-  IconBoxSeam,
+  IconBuildingStore,
   IconBuildingFactory2,
   IconFlask,
   IconHome,
@@ -32,19 +32,14 @@ import { useAsync } from '@/lib/useAsync';
 
 type Seccion = { valor: string; texto: string; icono: Icon };
 
-const INICIO: Seccion = { valor: '/', texto: 'Inicio', icono: IconHome };
-const PRODUCTOS: Seccion = {
-  valor: '/productos',
-  texto: 'Productos',
-  icono: IconBoxSeam,
-};
+const INICIO: Seccion = { valor: '/panel', texto: 'Inicio', icono: IconHome };
 const MATERIA_PRIMA: Seccion = {
-  valor: '/materia-prima',
+  valor: '/panel/materia-prima',
   texto: 'Materia prima',
   icono: IconFlask,
 };
 const PRODUCCION: Seccion = {
-  valor: '/produccion',
+  valor: '/panel/produccion',
   texto: 'Producción',
   icono: IconBuildingFactory2,
 };
@@ -80,21 +75,18 @@ export function AppLayout() {
   // llegara después, aparecería arriba de todo y empujaría la pantalla entera
   // hacia abajo justo cuando la persona empezó a leerla.
   const deuda = useAsync(() => cargarDeuda(persona?.id), [persona?.id]);
-  const seccion = pathname.startsWith('/materia-prima')
-    ? '/materia-prima'
-    : pathname.startsWith('/produccion')
-      ? '/produccion'
-      : pathname.startsWith('/productos')
-        ? '/productos'
-        : '/';
+  const seccion = pathname.startsWith(MATERIA_PRIMA.valor)
+    ? MATERIA_PRIMA.valor
+    : pathname.startsWith(PRODUCCION.valor)
+      ? PRODUCCION.valor
+      : INICIO.valor;
 
   // Quien no fabrica lotes no tiene por qué ver la receta (§10): sin la pestaña,
   // materia prima no existe para esa cuenta. La puerta que cuenta está en la
-  // base — acá solo se evita ofrecer algo que va a ser rechazado.
+  // base — acá solo se evita ofrecer algo que va a ser rechazado. El catálogo
+  // ya no vive acá: es la tienda, y se llega por el botón del encabezado.
   const catalogo =
-    perfil?.rol === 'admin' || persona?.esProductor
-      ? [PRODUCTOS, MATERIA_PRIMA, PRODUCCION]
-      : [PRODUCTOS];
+    perfil?.rol === 'admin' || persona?.esProductor ? [MATERIA_PRIMA, PRODUCCION] : [];
   const secciones = [INICIO, ...catalogo];
 
   if (deuda.cargando) return <PantallaCarga />;
@@ -102,7 +94,12 @@ export function AppLayout() {
   const modalCuenta = cuenta && <ModalCuenta onClose={() => setCuenta(false)} />;
 
   const marca = (
-    <Group gap={10} wrap="nowrap">
+    <Group
+      gap={10}
+      wrap="nowrap"
+      renderRoot={(p) => <Link to="/" {...p} />}
+      style={{ textDecoration: 'none' }}
+    >
       <Logo size={24} />
       <Text className="display" fz={19} fw={800} style={{ letterSpacing: '0.14em' }}>
         ELYSIUM
@@ -112,6 +109,20 @@ export function AppLayout() {
 
   const acciones = (
     <Group gap={8} wrap="nowrap">
+      <Tooltip label="Volver a la tienda">
+        <UnstyledButton
+          component={Link}
+          to="/catalogo"
+          className="chip-encabezado"
+          aria-label="Volver a la tienda"
+        >
+          <IconBuildingStore size={16} stroke={1.7} />
+          <Text fz={13} fw={500} visibleFrom="xs">
+            Tienda
+          </Text>
+        </UnstyledButton>
+      </Tooltip>
+
       {/*
         Cambiar de vista es ir y volver entre dos formas de la misma app, no
         entrar a otra pantalla: por eso las dos flechas cruzadas y el mismo
@@ -211,16 +222,18 @@ export function AppLayout() {
               inicio, que es de donde se sale. Es el mismo recurso que la barra
               del admin, con la tipografía de acá.
             */}
-              <Text
-                className="rotulo"
-                px={8}
-                pt={14}
-                pb={5}
-                mb={2}
-                style={{ borderBottom: '1px solid var(--ely-borde-tenue)' }}
-              >
-                Tu catálogo
-              </Text>
+              {catalogo.length > 0 && (
+                <Text
+                  className="rotulo"
+                  px={8}
+                  pt={14}
+                  pb={5}
+                  mb={2}
+                  style={{ borderBottom: '1px solid var(--ely-borde-tenue)' }}
+                >
+                  Producción
+                </Text>
+              )}
               {catalogo.map(item)}
             </Stack>
           </AppShell.Navbar>
@@ -271,36 +284,38 @@ export function AppLayout() {
         un control con un valor elegido, y la pastilla gris competía con el
         único botón que importa en cada fila.
       */}
-      <Box style={{ borderBottom: '1px solid var(--ely-borde-tenue)' }}>
-        <Container size={520} px="md">
-          <Group gap={22} wrap="nowrap" pt={18}>
-            {secciones.map((s) => {
-              const activa = s.valor === seccion;
-              return (
-                <UnstyledButton
-                  key={s.valor}
-                  onClick={() => navigate(s.valor)}
-                  pb={10}
-                  style={{
-                    borderBottom: `2px solid ${
-                      activa ? 'var(--mantine-color-cian-4)' : 'transparent'
-                    }`,
-                    marginBottom: -1,
-                  }}
-                >
-                  <Text
-                    fz={14}
-                    fw={activa ? 600 : 500}
-                    c={activa ? 'var(--ely-texto)' : 'var(--ely-texto-2)'}
+      {secciones.length > 1 && (
+        <Box style={{ borderBottom: '1px solid var(--ely-borde-tenue)' }}>
+          <Container size={520} px="md">
+            <Group gap={22} wrap="nowrap" pt={18}>
+              {secciones.map((s) => {
+                const activa = s.valor === seccion;
+                return (
+                  <UnstyledButton
+                    key={s.valor}
+                    onClick={() => navigate(s.valor)}
+                    pb={10}
+                    style={{
+                      borderBottom: `2px solid ${
+                        activa ? 'var(--mantine-color-cian-4)' : 'transparent'
+                      }`,
+                      marginBottom: -1,
+                    }}
                   >
-                    {s.texto}
-                  </Text>
-                </UnstyledButton>
-              );
-            })}
-          </Group>
-        </Container>
-      </Box>
+                    <Text
+                      fz={14}
+                      fw={activa ? 600 : 500}
+                      c={activa ? 'var(--ely-texto)' : 'var(--ely-texto-2)'}
+                    >
+                      {s.texto}
+                    </Text>
+                  </UnstyledButton>
+                );
+              })}
+            </Group>
+          </Container>
+        </Box>
+      )}
 
       <Container size={520} px="md" py="lg">
         <Outlet />

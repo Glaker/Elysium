@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { RutaProductora, RutaProtegida } from '@/components/RutaProtegida';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { TiendaLayout } from '@/components/layout/TiendaLayout';
 import { InsumoFormPage } from '@/features/insumos/InsumoFormPage';
 import { InsumoPage } from '@/features/insumos/InsumoPage';
 import { InsumosPage } from '@/features/insumos/InsumosPage';
@@ -33,24 +34,35 @@ import { VentaNuevaPage } from '@/features/ventas/VentaNuevaPage';
 import { VentaPage } from '@/features/ventas/VentaPage';
 import { VentasPage } from '@/features/ventas/VentasPage';
 import { InicioPage as InicioAdminPage } from '@/features/inicio/InicioPage';
+import { CatalogoPage } from '@/features/tienda/CatalogoPage';
+import { LandingPage } from '@/features/tienda/LandingPage';
 import { InicioPage } from '@/pages/InicioPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { MateriaPrimaPage } from '@/pages/MateriaPrimaPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProduccionPage } from '@/pages/ProduccionPage';
-import { ProductosPage } from '@/pages/ProductosPage';
 
 export const router = createBrowserRouter([
   { path: '/entrar', element: <LoginPage /> },
+  // La tienda es pública: portada y catálogo sin sesión. Quien entra con su
+  // cuenta ve lo mismo, más su menú (TiendaLayout).
   {
+    element: <TiendaLayout />,
+    children: [
+      { path: '/', element: <LandingPage /> },
+      { path: '/catalogo', element: <CatalogoPage /> },
+    ],
+  },
+  {
+    // El panel de quien tiene cuenta: deuda y pedidos para todos, materia prima
+    // y producción para quien fabrica lotes.
     element: <RutaProtegida />,
     children: [
       {
-        path: '/',
+        path: '/panel',
         element: <AppLayout />,
         children: [
           { index: true, element: <InicioPage /> },
-          { path: 'productos', element: <ProductosPage /> },
           {
             element: <RutaProductora />,
             children: [
@@ -62,6 +74,10 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  // Las direcciones de antes de la tienda siguen entrando.
+  { path: '/productos', element: <Navigate to="/catalogo" replace /> },
+  { path: '/materia-prima', element: <Navigate to="/panel/materia-prima" replace /> },
+  { path: '/produccion', element: <Navigate to="/panel/produccion" replace /> },
   {
     // Cada área del admin es una ruta, y cada subsección también: no hay tabs
     // anidados en ningún lado.

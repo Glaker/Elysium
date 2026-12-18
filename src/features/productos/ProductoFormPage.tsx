@@ -12,6 +12,7 @@ import {
   obtenerProducto,
   type DatosProducto,
 } from '@/features/productos/api';
+import { CATEGORIAS } from '@/features/tienda/categorias';
 import { useAsync } from '@/lib/useAsync';
 import { useFormulario } from '@/lib/useFormulario';
 
@@ -20,6 +21,7 @@ type Valores = {
   lineaId: string | null;
   margen: number | string;
   descripcion: string;
+  categoria: string | null;
   activo: boolean;
 };
 
@@ -28,6 +30,7 @@ const VACIO: Valores = {
   lineaId: null,
   margen: '',
   descripcion: '',
+  categoria: null,
   activo: true,
 };
 
@@ -58,6 +61,7 @@ export function ProductoFormPage() {
       lineaId: p.lineaId,
       margen: p.margenPct ?? '',
       descripcion: p.descripcion ?? '',
+      categoria: p.categoria,
       activo: p.activo,
     });
   }, [existente.datos, reiniciar]);
@@ -73,6 +77,7 @@ export function ProductoFormPage() {
       // Vacío es "usa el margen global", que no es lo mismo que 0%.
       margen_pct: f.valores.margen === '' ? null : Number(f.valores.margen),
       descripcion: f.valores.descripcion.trim() || null,
+      categoria: f.valores.categoria,
       activo: f.valores.activo,
     };
 
@@ -144,8 +149,19 @@ export function ProductoFormPage() {
           {...f.campo('margen')}
         />
 
+        <Select
+          label="Categoría en la tienda"
+          description="La sección del catálogo público donde aparece. Vacío: solo en «Todos»."
+          placeholder="Sin categoría"
+          clearable
+          data={CATEGORIAS.map((c) => ({ value: c.valor, label: c.nombre }))}
+          value={f.valores.categoria}
+          onChange={(v) => f.set('categoria', v)}
+        />
+
         <Textarea
           label="Descripción"
+          description="Es la que se lee en la tienda, debajo del nombre."
           autosize
           minRows={2}
           maxRows={6}

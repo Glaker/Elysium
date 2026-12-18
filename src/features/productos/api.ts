@@ -65,6 +65,8 @@ export type Producto = {
   /** Margen propio que pisa el parámetro global. Nulo = usa el global. */
   margenPct: number | null;
   descripcion: string | null;
+  /** Sección de la tienda pública. Nulo = solo aparece en "Todos". */
+  categoria: string | null;
   activo: boolean;
   tamanos: Tamano[];
 };
@@ -124,7 +126,7 @@ export async function listarProductos(): Promise<Producto[]> {
     supabase
       .from('productos')
       .select(
-        'id, nombre, linea_negocio_id, margen_pct, descripcion, activo, lineas_negocio (nombre)',
+        'id, nombre, linea_negocio_id, margen_pct, descripcion, categoria, activo, lineas_negocio (nombre)',
       )
       .order('nombre'),
     supabase
@@ -194,6 +196,7 @@ export async function listarProductos(): Promise<Producto[]> {
     linea: (f.lineas_negocio as { nombre: string } | null)?.nombre ?? null,
     margenPct: f.margen_pct,
     descripcion: f.descripcion,
+    categoria: f.categoria,
     activo: f.activo,
     tamanos: porProducto.get(f.id) ?? [],
   }));
@@ -218,6 +221,7 @@ export type DatosProducto = {
   linea_negocio_id: string | null;
   margen_pct: number | null;
   descripcion: string | null;
+  categoria: string | null;
   activo: boolean;
 };
 

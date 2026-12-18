@@ -11,7 +11,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 
 import { useAuth } from '@/app/useAuth';
 import { Logo } from '@/components/Logo';
@@ -180,8 +180,8 @@ export function LoginPage() {
               lh={1.5}
             >
               {creando
-                ? 'Creá tu cuenta para ver tus precios y lo que debés.'
-                : 'Entrá con tu cuenta para ver tus precios y lo que debés.'}
+                ? 'Creá tu cuenta para hacer pedidos y ver lo que debés.'
+                : 'Entrá con tu cuenta para hacer pedidos y ver lo que debés.'}
             </Text>
           </Box>
         </Stack>
@@ -342,6 +342,10 @@ export function LoginPage() {
             {creando ? 'Entrar' : 'Creala acá'}
           </Anchor>
         </Text>
+
+        <Anchor component={Link} to="/" fz={13} c="var(--ely-texto-3)" ta="center">
+          ← Volver a la tienda
+        </Anchor>
       </Stack>
     </Box>
   );

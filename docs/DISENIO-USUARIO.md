@@ -187,3 +187,48 @@ separar nunca. Cambiar el dibujo es cambiar esos archivos, y nada más.
 - Verde para un estado permanente.
 - Un `0` donde no se sabe el valor.
 - Emoji. El logo y los íconos son dibujo, no glifo.
+
+---
+
+## 8. La tienda pública
+
+> `src/components/layout/TiendaLayout.tsx`, `src/features/tienda/`, bloque
+> `.tienda` de `src/index.css`. Agregada el 2026-12-18.
+
+La portada (`/`) y el catálogo (`/catalogo`) se ven **sin cuenta**. Es la misma
+noche eléctrica —el shell lleva `usuario tienda`, así que hereda tokens y
+tipografías— pero es una vidriera y no una app, y por eso rompe a propósito tres
+reglas de arriba:
+
+- **Tarjetas, no filas.** En la tienda no se comparan precios: se elige qué
+  llevar, y la tarjeta tiene lugar para la descripción y el dibujo. Mientras no
+  haya fotos, el dibujo es un frasco de vidrio sobre el tono de la categoría
+  (`categorias.ts`).
+- **Más de un foco de luz y algo de decoración**: la trama de puntos, las
+  órbitas del logo, la palabra con el degradado del matraz. Todo con
+  `prefers-reduced-motion` respetado.
+- **"Agregar" es botón lleno** (light), y una vez en el carrito se vuelve el
+  `− n +` en la misma tarjeta.
+
+Lo que no cambia: cian es acción y precio, el violeta no se clickea, y sin
+precio va `—` con "Sin precio" en ámbar y la acción apagada.
+
+Quién ve qué en el encabezado:
+
+| Quién          | Ve                                                                 |
+| -------------- | ------------------------------------------------------------------ |
+| Sin cuenta     | Carrito y **Entrar**.                                              |
+| Usuario normal | Carrito y su menú: _Mis pedidos y cuenta_ (`/panel`), _Mis datos_. |
+| Productor/a    | Lo anterior, más _Materia prima_ a la vista y en el menú.          |
+| Admin          | Todo lo anterior, más _Administración_.                            |
+
+El panel de antes vive ahora en `/panel` (deuda, pedidos, materia prima,
+producción). Las rutas viejas (`/productos`, `/materia-prima`, `/produccion`)
+redirigen.
+
+El **carrito** es solo front por ahora: vive en `localStorage`
+(`CarritoProvider`) y "Enviar pedido" está apagado hasta que se arme el pedido
+que le llega a la administración.
+
+El precio lo decide la base (`catalogo_tienda()`, ejecutable por `anon`): venta
+al público, o costo si quien mira es revendedor.
