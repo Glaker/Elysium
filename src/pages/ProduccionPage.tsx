@@ -4,6 +4,7 @@ import {
   Box,
   Button,
   Group,
+  Modal,
   NumberInput,
   Select,
   Skeleton,
@@ -16,6 +17,7 @@ import { useState } from 'react';
 
 import {
   companeras,
+  eliminarLote,
   ETIQUETA_RESULTADO,
   misLotes,
   registrarResultado,
@@ -56,6 +58,10 @@ export function ProduccionPage() {
         lote={abierto}
         onVolver={() => setAbierto(null)}
         onGuardado={() => {
+          setAbierto(null);
+          lotes.recargar();
+        }}
+        onEliminado={() => {
           setAbierto(null);
           lotes.recargar();
         }}
@@ -184,10 +190,12 @@ function Formulario({
   lote: l,
   onVolver,
   onGuardado,
+  onEliminado,
 }: {
   lote: MiLote;
   onVolver: () => void;
   onGuardado: () => void;
+  onEliminado: () => void;
 }) {
   const gente = useAsync(companeras, []);
   const previo = useAsync(() => trabajoDelLote(l.id), [l.id]);
@@ -201,6 +209,9 @@ function Formulario({
   const [lineas, setLineas] = useState<Linea[] | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
   // Las líneas arrancan de lo que ya estaba cargado y, si no había nada, de una
   // fila vacía: la productora casi siempre es una de las que trabajó.
@@ -247,6 +258,18 @@ function Formulario({
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function eliminar() {
+    setEliminando(true);
+    setErrorEliminar(null);
+    try {
+      await eliminarLote(l.id);
+      onEliminado();
+    } catch (e) {
+      setErrorEliminar(e instanceof Error ? e.message : String(e));
+      setEliminando(false);
     }
   }
 
@@ -428,6 +451,54 @@ function Formulario({
         Esto no cierra la producción: lo revisa la administración y lo cierra ella. Hasta
         entonces podés corregirlo.
       </Text>
+
+      {!soloLectura && (
+        <Button
+          variant="subtle"
+          color="error"
+          size="xs"
+          leftSection={<IconTrash size={14} />}
+          onClick={() => setConfirmarEliminar(true)}
+          style={{ alignSelf: 'center' }}
+        >
+          Eliminar esta producción
+        </Button>
+      )}
+
+      <Modal
+        opened={confirmarEliminar}
+        onClose={() => setConfirmarEliminar(false)}
+        title="Eliminar esta producción"
+        centered
+      >
+        <Stack gap="sm">
+          <Text fz="sm" c="var(--ely-texto-2)" lh={1.5}>
+            Se borra la producción de {l.producto}
+            {l.tamano ? ` · ${l.tamano}` : ''} del {fmtFecha(l.fecha)}, con lo que hayas
+            cargado y el pedido de materia prima que la abrió. Es para algo que no
+            existió, como una carga de prueba. No se puede deshacer.
+          </Text>
+
+          {errorEliminar && (
+            <Alert color="error" variant="light" title="No se pudo eliminar">
+              {errorEliminar}
+            </Alert>
+          )}
+
+          <Group justify="flex-end" gap="xs" mt="xs">
+            <Button
+              variant="subtle"
+              color="gray"
+              onClick={() => setConfirmarEliminar(false)}
+            >
+              Cancelar
+            </Button>
+            <Button color="error" loading={eliminando} onClick={() => void eliminar()}>
+              Eliminar
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

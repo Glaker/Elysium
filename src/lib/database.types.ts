@@ -1988,6 +1988,10 @@ export type Database = {
         Args: { p_fecha?: string; p_solicitud_id: string };
         Returns: string;
       };
+      eliminar_lote: {
+        Args: { p_lote_id: string };
+        Returns: undefined;
+      };
       mi_lote_personas: {
         Args: { p_lote_id: string };
         Returns: { horas: number | null; nombre: string; persona_id: string }[];

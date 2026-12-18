@@ -579,8 +579,9 @@ export function LotePage() {
       >
         <Stack gap="md">
           <Text size="sm" c="dimmed">
-            Se borra el lote y su plan de insumos. Se puede porque todavía está abierto:
-            no movió stock ni congeló ningún costo. Un lote cerrado no se borra nunca.
+            Se borra el lote, su plan de insumos y, si nació de un pedido de materia
+            prima, también ese pedido. Se puede porque todavía está abierto: no movió
+            stock ni congeló ningún costo. Un lote cerrado no se borra nunca.
           </Text>
           <Group justify="flex-end" gap="xs">
             <Button

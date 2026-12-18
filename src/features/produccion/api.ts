@@ -76,6 +76,16 @@ export async function companeras(): Promise<{ id: string; nombre: string }[]> {
   return data ?? [];
 }
 
+/**
+ * Sacar una producción que no existió: una carga de prueba, un pedido aprobado
+ * por error. Se lleva también el pedido de materia prima que la abrió. Solo
+ * mientras el lote sigue abierto — uno cerrado ya movió stock.
+ */
+export async function eliminarLote(loteId: string) {
+  const { error } = await supabase.rpc('eliminar_lote', { p_lote_id: loteId });
+  if (error) throw new Error(error.message);
+}
+
 export type Reporte = {
   resultado: ResultadoLote;
   unidadesObtenidas: number;

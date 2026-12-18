@@ -226,8 +226,12 @@ export async function planificar(loteId: string) {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Por la función y no con un `delete` directo: si el lote nació de un pedido de
+ * materia prima, el pedido se va con él en vez de quedar "aprobado" sin lote.
+ */
 export async function borrarLote(id: string) {
-  const { error } = await supabase.from('lotes').delete().eq('id', id);
+  const { error } = await supabase.rpc('eliminar_lote', { p_lote_id: id });
   if (error) throw new Error(error.message);
 }
 
